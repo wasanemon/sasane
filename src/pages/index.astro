@@ -29,14 +29,14 @@ const news = (await getCollection('news'))
     />
 
     <div>
-      <p class="display-type text-sm text-ichigo-deep">🦋 SINGER / MODEL 🍓</p>
+      <p class="display-type text-sm text-ichigo-deep">{t.home.heroRoles}</p>
       <h1
         class="display-type mt-2 text-6xl leading-none text-milk sm:text-7xl [-webkit-text-stroke:2.5px_var(--color-ink)] [text-shadow:5px_5px_0_var(--color-ichigo)]"
       >
         sasane
       </h1>
       <p class="display-type mt-2 text-xl">
-        楽音 <span class="text-sm text-ink-soft">（ささね）</span>
+        {t.home.heroName} <span class="text-sm text-ink-soft">{t.home.heroReading}</span>
       </p>
 
       <p class="sticker-card mt-6 inline-block rounded-bubble px-5 py-2 text-lg font-bold">
@@ -62,23 +62,46 @@ const news = (await getCollection('news'))
     />
   </section>
 
-  <!-- ティッカー（装飾的だが内容はテキストとして読める） -->
-  <div class="mt-12 overflow-hidden rounded-chip border-2 border-ink bg-lemon py-2">
-    <div class="flex w-max motion-safe:animate-[marquee-scroll_22s_linear_infinite]">
-      {
-        [false, true].map((clone) => (
-          <div class="flex shrink-0" aria-hidden={clone ? 'true' : undefined}>
-            {t.home.ticker.map((item) => (
-              <span class="display-type mx-5 flex items-center gap-2 text-sm whitespace-nowrap">
-                <Strawberry class="h-4 w-4 shrink-0" />
-                {item}
-              </span>
-            ))}
-          </div>
-        ))
-      }
+  <!-- ティッカー（一時停止ボタン付き = WCAG 2.2.2。reduced-motion / 停止時は折り返して全文表示） -->
+  <div class="mt-12 flex items-start gap-2" role="group" aria-label={t.home.tickerLabel}>
+    <button
+      type="button"
+      id="ticker-toggle"
+      aria-pressed="false"
+      data-label-pause={t.home.tickerPause}
+      data-label-play={t.home.tickerPlay}
+      class="display-type shrink-0 rounded-chip border-2 border-ink bg-milk px-3 py-2 text-xs shadow-sticker hover:bg-lemon"
+      >{t.home.tickerPause}</button
+    >
+    <div id="ticker" class="ticker min-w-0 flex-1 overflow-hidden rounded-chip border-2 border-ink bg-lemon py-2">
+      <div class="ticker-track flex w-max">
+        {
+          [false, true].map((clone) => (
+            <div class:list={[clone && 'ticker-clone']} aria-hidden={clone ? 'true' : undefined}>
+              {t.home.ticker.map((item) => (
+                <span class="display-type mx-5 flex items-center gap-2 text-sm">
+                  <Strawberry class="h-4 w-4 shrink-0" />
+                  {item}
+                </span>
+              ))}
+            </div>
+          ))
+        }
+      </div>
     </div>
   </div>
+  <script is:inline type="module">
+    // ティッカーの一時停止/再開（停止中は折り返し表示で全項目が読める）
+    const toggle = document.getElementById('ticker-toggle');
+    const ticker = document.getElementById('ticker');
+    if (toggle && ticker) {
+      toggle.addEventListener('click', () => {
+        const paused = ticker.classList.toggle('is-paused');
+        toggle.setAttribute('aria-pressed', String(paused));
+        toggle.textContent = paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause;
+      });
+    }
+  </script>
 
   <!-- LATEST RELEASE -->
   <section class="mt-14" aria-labelledby="latest-heading">

@@ -92,6 +92,7 @@ const t = getDictionary(Astro.currentLocale ?? defaultLocale);
     <button
       type="button"
       id="call-answer"
+      aria-label={t.call.answer}
       class="group mx-auto mt-8 flex flex-col items-center gap-2"
     >
       <span
@@ -156,8 +157,9 @@ const t = getDictionary(Astro.currentLocale ?? defaultLocale);
   }
 </style>
 
-<!-- 開閉制御 -->
-<script is:inline>
+<!-- 開閉制御（type="module" でDOM構築完了後に実行する。
+     同期実行だと header/main がまだパースされておらず inert を付けられない） -->
+<script is:inline type="module">
   (function () {
     var overlay = document.getElementById('call-opening');
     if (!overlay) return;
@@ -190,13 +192,21 @@ const t = getDictionary(Astro.currentLocale ?? defaultLocale);
         el.removeAttribute('inert');
       });
       root.classList.remove('call-open');
-      root.classList.add('call-done');
 
       var removed = false;
       function finish() {
         if (!removed) {
           removed = true;
+          // call-done はここで付ける（先に付けると display:none になり
+          // 退場アニメーションが再生されないため）
+          root.classList.add('call-done');
           overlay.remove();
+          // フォーカスを本文へ移す（削除された要素に置き去りにしない）
+          var main = document.getElementById('main');
+          if (main) {
+            main.setAttribute('tabindex', '-1');
+            main.focus({ preventScroll: true });
+          }
         }
       }
       overlay.classList.add('is-leaving');

@@ -36,6 +36,11 @@
     border-radius: 4px;
   }
 
+  /* オープニング終了時にプログラムで main へフォーカスを移すため、枠は出さない */
+  main:focus {
+    outline: none;
+  }
+
   /* 着信オープニング表示中は背面のスクロールを固定 */
   html.call-open,
   html.call-open body {
@@ -67,6 +72,66 @@
   }
   .prose-jp p + p {
     margin-top: 1em;
+  }
+
+  /* ティッカー: 通常は無限スクロール、ホバー中は一時停止、
+     停止ボタン押下時と prefers-reduced-motion 時は折り返して全文表示 */
+  .ticker-track {
+    animation: marquee-scroll 22s linear infinite;
+  }
+  /* 子(本体とクローン)のレイアウトはここで持つ
+     (Tailwindのflexユーティリティを子に付けるとutilitiesレイヤーが勝ち、
+      下の display: none を上書きしてしまうため) */
+  .ticker-track > div {
+    display: flex;
+    flex-shrink: 0;
+  }
+  /* 流れている間は改行しない(停止時に normal へ上書きする。
+     Tailwindのwhitespace-nowrapだとutilitiesレイヤーが勝って上書きできない) */
+  .ticker-track span {
+    white-space: nowrap;
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  .ticker.is-paused .ticker-track,
+  .ticker.is-paused .ticker-track > div {
+    animation: none;
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .ticker.is-paused .ticker-clone {
+    display: none;
+  }
+  /* 停止中は項目内のテキストも折り返してよい(切れて読めないより可読性優先) */
+  .ticker.is-paused .ticker-track span {
+    white-space: normal;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track,
+    .ticker-track > div {
+      animation: none;
+      width: auto;
+      max-width: 100%;
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+    .ticker-clone {
+      display: none;
+    }
+    .ticker-track span {
+      white-space: normal;
+    }
+  }
+
+  /* スクロールバーを出さずに横スクロール(ピルナビ用) */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /* キーボード操作用スキップリンク(フォーカス時のみ出現) */

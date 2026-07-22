@@ -39,6 +39,9 @@ export const ja = {
   },
 
   home: {
+    heroRoles: '🦋 SINGER / MODEL 🍓',
+    heroName: '楽音',
+    heroReading: '（ささね）',
     catchCopy: 'もしもし、きこえてる？',
     subCopy: 'シンガー・モデル 楽音（ささね）オフィシャルサイト',
     latestLabel: 'LATEST RELEASE',
@@ -50,6 +53,9 @@ export const ja = {
       'TikTok総再生30億回突破',
       '日韓TikTok楽曲ランキング同時1位',
     ],
+    tickerPause: 'STOP ⏸',
+    tickerPlay: 'PLAY ▶',
+    tickerLabel: 'トピックス',
   },
 
   news: {
@@ -109,6 +115,17 @@ export const ja = {
       '日本・韓国 TikTok使用楽曲ランキング同時1位',
       'Instagramはこちらから → 🦋🍓',
     ],
+  },
+
+  /** 画像スロット未投入時のプレースホルダ文言（Placeholder.astro） */
+  placeholder: {
+    preparingSuffix: '（準備中）',
+    statusBar: '▂▄▆█ SASANE MOBILE',
+    keyVisual: 'KEY VISUAL',
+    comingSoon: 'COMING SOON…',
+    jacket: 'JACKET COMING SOON',
+    photo: 'PHOTO COMING SOON',
+    rec: '● REC',
   },
 
   links: {

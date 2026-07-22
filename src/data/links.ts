@@ -4,7 +4,7 @@
  * 実URLが決まったら url に記入するだけでリンクが有効化される。
  */
 
-/** アイコンは src/components/Icon.astro の自作SVG（商標ロゴは使用しない） */
+/** アイコンは src/components/deco/Icon.astro の自作SVG（商標ロゴは使用しない） */
 export type IconName = 'tiktok' | 'instagram' | 'youtube' | 'streaming';
 
 export interface ExternalLink {
