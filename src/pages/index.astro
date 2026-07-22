@@ -1,17 +1,132 @@
 ---
+/** TOP — HERO + 最新リリース導線 + NEWSプレビュー */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import NewsRow from '../components/NewsRow.astro';
+import Strawberry from '../components/deco/Strawberry.astro';
+import Butterfly from '../components/deco/Butterfly.astro';
+import Receiver from '../components/deco/Receiver.astro';
+import { getDictionary, defaultLocale } from '../i18n';
+import { latestRelease } from '../data/music';
 
+const t = getDictionary(Astro.currentLocale ?? defaultLocale);
+const news = (await getCollection('news'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base active="top">
+  <!-- HERO -->
+  <section class="relative grid items-center gap-8 md:grid-cols-2">
+    <!-- 装飾レイヤー（情報を持たない） -->
+    <Strawberry class="absolute -top-2 right-0 h-10 w-10 rotate-12 md:right-[-1.5rem]" />
+    <Butterfly
+      class="absolute bottom-[-1.75rem] left-[-0.5rem] hidden h-10 w-10 -rotate-6 md:block"
+    />
+
+    <div>
+      <p class="display-type text-sm text-ichigo-deep">🦋 SINGER / MODEL 🍓</p>
+      <h1
+        class="display-type mt-2 text-6xl leading-none text-milk sm:text-7xl [-webkit-text-stroke:2.5px_var(--color-ink)] [text-shadow:5px_5px_0_var(--color-ichigo)]"
+      >
+        sasane
+      </h1>
+      <p class="display-type mt-2 text-xl">
+        楽音 <span class="text-sm text-ink-soft">（ささね）</span>
+      </p>
+
+      <p class="sticker-card mt-6 inline-block rounded-bubble px-5 py-2 text-lg font-bold">
+        {t.home.catchCopy}
+      </p>
+      <p class="mt-3 text-sm text-ink-soft">{t.home.subCopy}</p>
+
+      <a
+        href="/music/"
+        class="group mt-6 inline-flex items-center gap-3 rounded-bubble border-2 border-ink bg-call-green px-6 py-3 font-bold shadow-sticker transition-transform motion-safe:hover:-translate-y-0.5 hover:bg-lemon"
+      >
+        <Receiver
+          class="h-6 w-6 text-call-green-deep motion-safe:group-hover:animate-[receiver-ring_0.8s_ease-in-out_infinite]"
+        />
+        {t.home.latestListen}
+      </a>
+    </div>
+
+    <ImageSlot
+      asset="keyVisual"
+      loading="eager"
+      class="w-full rounded-sticker border-2 border-ink shadow-sticker-lg"
+    />
+  </section>
+
+  <!-- ティッカー（装飾的だが内容はテキストとして読める） -->
+  <div class="mt-12 overflow-hidden rounded-chip border-2 border-ink bg-lemon py-2">
+    <div class="flex w-max motion-safe:animate-[marquee-scroll_22s_linear_infinite]">
+      {
+        [false, true].map((clone) => (
+          <div class="flex shrink-0" aria-hidden={clone ? 'true' : undefined}>
+            {t.home.ticker.map((item) => (
+              <span class="display-type mx-5 flex items-center gap-2 text-sm whitespace-nowrap">
+                <Strawberry class="h-4 w-4 shrink-0" />
+                {item}
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- LATEST RELEASE -->
+  <section class="mt-14" aria-labelledby="latest-heading">
+    <h2 id="latest-heading" class="display-type text-2xl">
+      {t.home.latestLabel}
+    </h2>
+    <a
+      href="/music/"
+      class="sticker-card mt-4 flex items-center gap-5 p-4 transition-transform motion-safe:hover:-translate-y-0.5 hover:bg-ichigo-milk"
+    >
+      <ImageSlot
+        asset="jacketMosiMosi"
+        class="w-24 shrink-0 rounded-sticker border-2 border-ink sm:w-32"
+      />
+      <span>
+        <span class="display-type block text-3xl">{latestRelease.title}</span>
+        <span class="mt-1 block text-sm text-ink-soft"
+          >{latestRelease.type} ・ {latestRelease.releaseLabel}</span
+        >
+        <span
+          class="display-type mt-3 inline-block rounded-chip border-2 border-ink bg-soda px-4 py-1 text-sm"
+          >▶ {t.home.latestListen}</span
+        >
+      </span>
+    </a>
+  </section>
+
+  <!-- NEWS プレビュー -->
+  <section class="mt-14" aria-labelledby="news-heading">
+    <h2 id="news-heading" class="display-type flex items-center gap-2 text-2xl">
+      <Butterfly class="h-6 w-6" />
+      {t.home.newsHeading}
+    </h2>
+    <div class="mt-4 flex flex-col gap-3">
+      {
+        news.map((entry) => (
+          <NewsRow
+            id={entry.id}
+            title={entry.data.title}
+            date={entry.data.date}
+            category={entry.data.category}
+          />
+        ))
+      }
+    </div>
+    <p class="mt-5 text-right">
+      <a
+        href="/news/"
+        class="display-type text-sm text-ichigo-deep underline underline-offset-4 hover:text-ink"
+        >{t.home.newsMore} →</a
+      >
+    </p>
+  </section>
+</Base>

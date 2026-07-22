@@ -1,0 +1,49 @@
+---
+/** MOVIE — YouTube埋め込み（動画IDは src/data/videos.ts で差し替え） */
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { getDictionary, defaultLocale } from '../i18n';
+import { videos } from '../data/videos';
+
+const t = getDictionary(Astro.currentLocale ?? defaultLocale);
+---
+
+<Base title={t.movie.title} active="movie">
+  <SectionTitle title={t.movie.title} lead={t.movie.lead} />
+
+  <div class="grid gap-8 sm:grid-cols-2">
+    {
+      videos.map((video) => (
+        <figure>
+          {video.youtubeId ? (
+            <div class="aspect-video overflow-hidden rounded-sticker border-2 border-ink shadow-sticker">
+              <iframe
+                class="h-full w-full"
+                src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
+                title={video.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              />
+            </div>
+          ) : (
+            <Placeholder
+              variant="video"
+              label={video.title}
+              class="w-full rounded-sticker border-2 border-ink shadow-sticker"
+            />
+          )}
+          <figcaption class="mt-2 flex items-center justify-between gap-3 px-1">
+            <span class="text-sm font-medium">{video.title}</span>
+            {!video.youtubeId && (
+              <span class="display-type shrink-0 rounded-chip border border-ink bg-lemon px-2 py-0.5 text-xs">
+                {t.movie.comingSoon}
+              </span>
+            )}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</Base>
