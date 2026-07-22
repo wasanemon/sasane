@@ -1,0 +1,217 @@
+---
+/**
+ * 着信オープニング — 「sasane」からの着信画面。
+ *
+ * 挙動:
+ *  - 初回訪問: 全画面オーバーレイ表示（背面は inert + スクロール固定）
+ *  - 「応答する」/「スキップ」/ Esc で localStorage に記録して閉じる
+ *  - 再訪問時: 描画前スクリプトが html に .call-done を付け、表示せずスキップ
+ *  - JS無効時: noscript でオーバーレイ自体を非表示（サイト閲覧を妨げない）
+ *  - prefers-reduced-motion: アニメーションは global.css の一括停止で無効化
+ */
+import { getDictionary, defaultLocale } from '../i18n';
+import Butterfly from './deco/Butterfly.astro';
+import Strawberry from './deco/Strawberry.astro';
+import Receiver from './deco/Receiver.astro';
+
+const t = getDictionary(Astro.currentLocale ?? defaultLocale);
+---
+
+<!-- 再訪問判定（描画前に実行し、ちらつきを防ぐ） -->
+<script is:inline>
+  (function () {
+    var answered = false;
+    try {
+      answered = localStorage.getItem('sasane:call-answered') === '1';
+    } catch (e) {
+      /* プライベートモード等では毎回着信画面を出す */
+    }
+    document.documentElement.classList.add(answered ? 'call-done' : 'call-open');
+  })();
+</script>
+
+<noscript>
+  <style>
+    #call-opening {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<div
+  id="call-opening"
+  class="call-opening fixed inset-0 z-50 flex flex-col items-center justify-center px-gutter"
+  role="dialog"
+  aria-modal="true"
+  aria-label={`${t.call.callerName} ${t.call.incoming}`}
+>
+  <button
+    type="button"
+    id="call-skip"
+    class="display-type absolute top-4 right-4 rounded-chip border-2 border-ink bg-milk px-4 py-1.5 text-sm shadow-sticker transition-transform motion-safe:hover:-translate-y-0.5 hover:bg-lemon"
+  >
+    {t.call.skip} ▸▸
+  </button>
+
+  <!-- ガラケー画面カード -->
+  <div class="call-phone sticker-card w-full max-w-sm px-6 pt-4 pb-8 text-center">
+    <!-- ステータスバー -->
+    <p
+      class="display-type flex items-center justify-between border-b-2 border-dotted border-ink-soft pb-2 text-xs text-ink-soft"
+      aria-hidden="true"
+    >
+      <span>▂▄▆█ {t.call.statusBar}</span>
+      <span>🔋 20:07</span>
+    </p>
+
+    <p class="display-type mt-6 text-lg text-ichigo-deep motion-safe:animate-[blink-soft_1.6s_step-end_infinite]">
+      📞 {t.call.incoming}
+    </p>
+
+    <!-- 発信者アイコン（パルスリング付き） -->
+    <div class="relative mx-auto mt-6 h-28 w-28">
+      <span class="call-ring absolute inset-0 rounded-full border-2 border-ichigo" aria-hidden="true"
+      ></span>
+      <span
+        class="call-ring call-ring-late absolute inset-0 rounded-full border-2 border-soda"
+        aria-hidden="true"></span>
+      <span
+        class="relative flex h-28 w-28 items-center justify-center gap-1 rounded-full border-2 border-ink bg-ichigo-milk"
+      >
+        <Butterfly class="h-9 w-9" />
+        <Strawberry class="h-8 w-8" />
+      </span>
+    </div>
+
+    <p class="display-type mt-5 text-4xl">{t.call.callerName}</p>
+    <p class="mt-1 text-sm text-ink-soft">
+      {t.call.callerEmoji}　{t.call.subText}
+    </p>
+
+    <!-- 応答 -->
+    <button
+      type="button"
+      id="call-answer"
+      class="group mx-auto mt-8 flex flex-col items-center gap-2"
+    >
+      <span
+        class="flex h-18 w-18 items-center justify-center rounded-full border-2 border-ink bg-call-green shadow-sticker-lg transition-transform group-hover:scale-105"
+      >
+        <Receiver
+          class="h-9 w-9 text-milk motion-safe:animate-[receiver-ring_1.1s_ease-in-out_infinite]"
+        />
+      </span>
+      <span class="display-type text-lg">{t.call.answer}</span>
+      <span class="text-xs text-ink-soft">{t.call.answerHint}</span>
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  /* オーバーレイ背景（背面ページを完全に隠す。トークン色のみ使用） */
+  #call-opening {
+    background-color: var(--color-cream);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-soda) 22%, transparent) 2px,
+      transparent 2.5px
+    );
+    background-size: 22px 22px;
+  }
+
+  /* 再訪問時は描画自体を止める */
+  html.call-done #call-opening {
+    display: none;
+  }
+
+  /* 着信中カードの微振動 */
+  @media (prefers-reduced-motion: no-preference) {
+    #call-opening .call-phone {
+      animation: call-buzz 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes call-buzz {
+    0%, 84%, 100% { transform: rotate(0deg); }
+    88% { transform: rotate(0.7deg); }
+    92% { transform: rotate(-0.7deg); }
+    96% { transform: rotate(0.5deg); }
+  }
+
+  /* パルスリング */
+  @media (prefers-reduced-motion: no-preference) {
+    #call-opening .call-ring {
+      animation: call-pulse 1.8s ease-out infinite;
+    }
+    #call-opening .call-ring-late {
+      animation-delay: 0.9s;
+    }
+  }
+  @keyframes call-pulse {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(1.55); opacity: 0; }
+  }
+
+  /* 応答/スキップ後の退場アニメーション（global.css の call-slide-out を使用） */
+  #call-opening.is-leaving {
+    animation: call-slide-out 0.45s ease-in forwards;
+  }
+</style>
+
+<!-- 開閉制御 -->
+<script is:inline>
+  (function () {
+    var overlay = document.getElementById('call-opening');
+    if (!overlay) return;
+    var root = document.documentElement;
+
+    // 再訪問（応答済み）なら DOM からも取り除いて終了
+    if (root.classList.contains('call-done')) {
+      overlay.remove();
+      return;
+    }
+
+    // 表示中は背面をフォーカス・操作不能にする
+    var siblings = Array.prototype.filter.call(document.body.children, function (el) {
+      return el !== overlay && el.tagName !== 'SCRIPT';
+    });
+    siblings.forEach(function (el) {
+      el.setAttribute('inert', '');
+    });
+
+    var closed = false;
+    function dismiss() {
+      if (closed) return;
+      closed = true;
+      try {
+        localStorage.setItem('sasane:call-answered', '1');
+      } catch (e) {
+        /* 保存できない環境では次回も着信画面が出るだけ */
+      }
+      siblings.forEach(function (el) {
+        el.removeAttribute('inert');
+      });
+      root.classList.remove('call-open');
+      root.classList.add('call-done');
+
+      var removed = false;
+      function finish() {
+        if (!removed) {
+          removed = true;
+          overlay.remove();
+        }
+      }
+      overlay.classList.add('is-leaving');
+      overlay.addEventListener('animationend', finish, { once: true });
+      // アニメーションが実行されない環境向けのフォールバック
+      setTimeout(finish, 700);
+    }
+
+    document.getElementById('call-answer').addEventListener('click', dismiss);
+    document.getElementById('call-skip').addEventListener('click', dismiss);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') dismiss();
+    });
+
+    // 初期フォーカスは「応答する」
+    document.getElementById('call-answer').focus();
+  })();
+</script>

@@ -2,6 +2,7 @@
 /** TOP — HERO + 最新リリース導線 + NEWSプレビュー */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import CallOpening from '../components/CallOpening.astro';
 import ImageSlot from '../components/ImageSlot.astro';
 import NewsRow from '../components/NewsRow.astro';
 import Strawberry from '../components/deco/Strawberry.astro';
@@ -17,6 +18,8 @@ const news = (await getCollection('news'))
 ---
 
 <Base active="top">
+  <CallOpening slot="overlay" />
+
   <!-- HERO -->
   <section class="relative grid items-center gap-8 md:grid-cols-2">
     <!-- 装飾レイヤー（情報を持たない） -->
