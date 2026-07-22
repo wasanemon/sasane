@@ -68,6 +68,23 @@
   .prose-jp p + p {
     margin-top: 1em;
   }
+
+  /* キーボード操作用スキップリンク(フォーカス時のみ出現) */
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background-color: var(--color-lemon);
+    border: var(--border-width-sticker) solid var(--color-ink);
+    border-radius: var(--radius-bubble);
+    box-shadow: var(--shadow-sticker);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
 }
 
 /* ============================================================
