@@ -10,8 +10,10 @@ const { title, lead } = Astro.props;
 ---
 
 <header class="mb-8">
-  <h1 class="display-type flex items-center gap-3 text-3xl sm:text-4xl">
-    <Strawberry class="h-7 w-7 shrink-0" />
+  <h1 class="group display-type flex items-center gap-3 text-3xl sm:text-4xl">
+    <Strawberry
+      class="h-7 w-7 shrink-0 motion-safe:group-hover:animate-[ichigo-bounce_0.6s_ease-in-out]"
+    />
     <span>{title}</span>
   </h1>
   {lead && <p class="mt-2 text-sm text-ink-soft">{lead}</p>}
