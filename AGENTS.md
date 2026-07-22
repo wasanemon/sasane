@@ -20,3 +20,12 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+## このプロジェクトについて
+
+楽音（sasane）公式サイト。詳細は README.md と DESIGN_DECISIONS.md を参照。
+
+- 色・フォント等は必ず `src/styles/tokens.css` のトークン経由（直書き禁止）
+- UI文言は `src/i18n/locales/ja.ts` に集約（ハードコード禁止）
+- 画像は `src/data/assets.ts` のスロット + `ImageSlot` コンポーネント経由のみ
+- noindex がステージング用に入っている（src/layouts/Base.astro）。公開時まで外さない
