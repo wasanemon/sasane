@@ -6,10 +6,38 @@ Astro（静的ビルド）+ Tailwind CSS。SSR・DBなし。
 > **⚠️ 現在はマネージャー確認用のステージング版です。**
 > 全ページに `noindex` が入っています（外し方は下記「公開時にやること」）。
 
-## 起動手順
+## 手元でサイトを見る（はじめての人向け）
+
+エンジニアでなくても、次の3つで手元のブラウザで閲覧できます。
+
+1. **Node.js を入れる**（version 22.12 以上）
+   → [nodejs.org](https://nodejs.org/ja) から「LTS」をダウンロードしてインストール
+   （入っているか確認するには、ターミナルで `node -v`）
+2. **このリポジトリを取得して、フォルダに入る**
+
+   ```bash
+   git clone https://github.com/wasanemon/sasane.git
+   cd sasane
+   ```
+
+   （git がなければ GitHub の緑の「Code」ボタン →「Download ZIP」で展開してもOK）
+3. **必要なものを入れて、起動する**
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+   ブラウザで **http://localhost:4321** を開くとサイトが表示されます。
+   最初に「sasane からの着信画面」が出るのは仕様です（応答するとトップへ）。
+
+- 見終わったら `npx astro dev stop` でサーバーを停止できます
+- うまくいかないときは、`node -v` が 22.12 以上か確認 → `npm install` からやり直し
+
+## 開発コマンド一覧
 
 ```bash
-npm install
+npm install      # 初回のみ: 依存パッケージの取得
 npm run dev      # 開発サーバー http://localhost:4321
 npm run build    # 静的ビルド（dist/ に出力）
 npm run preview  # ビルド結果の確認
